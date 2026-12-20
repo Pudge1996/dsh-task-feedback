@@ -25,10 +25,11 @@ The DSH client API is **not forward-compatible** across `rc.x` → `alpha.x`: a 
 
 | Your DSH | Install |
 |---|---|
-| `0.2.x` (verified on `v0.2.1-alpha.2`) | `dsh plugin --profile <profile> add dsh-task-feedback` (latest, currently `0.2.1`) |
+| `0.3.x` (verified on `v0.3.0-rc.4`) | `dsh plugin --profile <profile> add dsh-task-feedback@0.3.0` (latest) |
+| `0.2.x` | `dsh plugin --profile <profile> add dsh-task-feedback@0.2.1` |
 | `0.1.2-alpha.1` – `0.1.x` | `dsh plugin --profile <profile> add dsh-task-feedback@0.1.0` |
 
-> The main-view session and pending-interaction reads are dual-generation compatible, so `0.2.x` usually runs on older DSH as well; only the `0.2.x` × `v0.2.1-alpha.2` pairing above has been verified for this release (`0.2.1` differs from `0.2.0` in metadata only — the runtime code is byte-identical).
+> `0.3.0` declares `engines.dsh: "^0.3.0-rc.4"`, so it only loads on the 0.3.x range above: since DSH 0.2.2-rc.2, `uiSession.sessionStatus` is a separate injectable service, and this release reads only `uiSession.pendingInteractions`.
 
 ## Favicon indicator
 
@@ -62,8 +63,8 @@ All settings (favicon shape, sound scope, sound selection) are configured in **S
 
 ## Notes
 
-- **Tested from DSH v0.1.2-alpha.1, verified on DSH v0.2.1-alpha.2** (main-view session and pending-interaction reads stay generation-tolerant)
-- **Dual-mode** — verified under both the browser (Web) profile and the Desktop client; everything favicon-related is only visible in Web mode.
+- **Adapted to DSH v0.3.0-rc.4** (`engines.dsh: "^0.3.0-rc.4"`); use `0.2.1` on older DSH versions.
+- **Dual-mode** — the browser (Web) and Desktop clients share the same client services; everything favicon-related is only visible in Web mode.
 - **Frontend only** — no custom protocols, no host commands, no LLM calls, no session-log entries.
 - **Stable hooks** — reads session state, subagent activity, and pending interactions through DSH's standard `sessions` and `uiSession` services.
 - **Roadmap** — custom sound uploads, system-level notifications.

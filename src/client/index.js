@@ -27,11 +27,14 @@
  * (dot, solid-dot, rect) and two sound effects (warning / done). All
  * choices are persisted to localStorage and take effect immediately.
  *
- * Host contract (two generation-dependent reads, both feature-detected):
- *   - the main-view Session id — `SessionListState.current` until
- *     0.1.6-alpha.2, then `uiSession.adapter.current` / `retainedBy.mainView`;
- *   - the pending interaction — `uiSession.pendingInteractions` until
- *     0.1.6-alpha.2, then `uiSession.sessionStatus`.
+ * Host contract:
+ *   - the main-view Session id — `uiSession.adapter.current`, with a
+ *     `retainedBy.mainView` fallback into the Session list;
+ *   - the pending interaction — `uiSession.pendingInteractions`, the read-only
+ *     map of each Session's highest-precedence pending request. DSH
+ *     0.2.2-rc.2 split the status table out into the separately injected
+ *     `uiSession.sessionStatus` service; this plugin only needs the pending
+ *     map, which stays part of the uiSession service.
  * The icon surface is every `link[rel="icon"]`, because the shell qualifies
  * the static favicons with `media` since 0.1.7-alpha.1.
  */
@@ -253,34 +256,15 @@ export function apply(ctx) {
   }
 
   /**
-   * The host's pending-interaction source.
+   * The host's effective pending-interaction map.
    *
-   * 0.1.2-alpha.1 exposed `uiSession.pendingInteractions`; 0.1.6-alpha.2
-   * replaced it with the unified `uiSession.sessionStatus` snapshot, whose
-   * `SessionStatus` carries `pendingInteraction` (plus `running` and
-   * `completionUnread`). Normalize both to "does this session have a pending
-   * interaction", so the plugin serves either host generation.
-   * Returns null when neither source exists.
+   * `uiSession.pendingInteractions` is a read-only observable over each
+   * Session's highest-precedence pending request. DSH 0.2.2-rc.2 moved the
+   * combined status table to the separately injected `uiSession.sessionStatus`
+   * service: reading that without an inject throws, while the pending map
+   * remains a plain member of uiSession.
    */
-  function pendingSource() {
-    const sessionStatus = ctx.uiSession.sessionStatus
-    if (sessionStatus !== undefined) {
-      return {
-        subscribe: (fn) => sessionStatus.subscribe(fn),
-        has: (sessionId) => sessionStatus.getSnapshot().get(sessionId)?.pendingInteraction !== undefined,
-      }
-    }
-    const legacy = ctx.uiSession.pendingInteractions
-    if (legacy !== undefined) {
-      return {
-        subscribe: (fn) => legacy.subscribe(fn),
-        has: (sessionId) => legacy.getSnapshot().has(sessionId),
-      }
-    }
-    return null
-  }
-
-  const pending = pendingSource()
+  const pending = ctx.uiSession.pendingInteractions
 
   /** Capture the current session's derived state; returns null when not on a session page. */
   function currentDerived(list) {
@@ -291,7 +275,7 @@ export function apply(ctx) {
     const session = state.byId[sessionId]
     if (!session) return null
     const runningSubs = countRunningSubagents(sessionId, state.byId)
-    return deriveState(session, runningSubs, pending !== null && pending.has(sessionId))
+    return deriveState(session, runningSubs, pending.getSnapshot().has(sessionId))
   }
 
   /**
@@ -383,7 +367,7 @@ export function apply(ctx) {
     const unsubSessions = list.subscribe(() => refresh(list))
     // Main-view switches change the indicator's subject; the pending source
     // changes its state (either source is absent on the other generation).
-    const unsubPending = pending === null ? () => {} : pending.subscribe(() => refresh(list))
+    const unsubPending = pending.subscribe(() => refresh(list))
     const unsubMain = ctx.uiSession.adapter?.current?.subscribe?.(() => refresh(list)) ?? (() => {})
 
     /**

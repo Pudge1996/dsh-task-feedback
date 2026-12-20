@@ -25,10 +25,11 @@ DSH 的客户端 API 在 `rc.x` → `alpha.x` 之间**前向不兼容**：装错
 
 | 你的 DSH | 建议安装 |
 |---|---|
-| `0.2.x`（已在 `v0.2.1-alpha.2` 上实测） | `dsh plugin --profile <profile> add dsh-task-feedback`（最新，当前 `0.2.1`） |
+| `0.3.x`（已在 `v0.3.0-rc.4` 上实测） | `dsh plugin --profile <profile> add dsh-task-feedback@0.3.0`（最新） |
+| `0.2.x` | `dsh plugin --profile <profile> add dsh-task-feedback@0.2.1` |
 | `0.1.2-alpha.1` ~ `0.1.x` | `dsh plugin --profile <profile> add dsh-task-feedback@0.1.0` |
 
-> 主视图会话与待介入状态的读取都做了双代次兼容，`0.2.x` 在旧版 DSH 上通常也能运行；但上表中只有 `0.2.x` × `v0.2.1-alpha.2` 这一组经过本版本实测（`0.2.1` 相对 `0.2.0` 仅元数据变更，运行时代码逐字节一致）。
+> `0.3.0` 声明了 `engines.dsh: "^0.3.0-rc.4"`，只在上面的 0.3.x 版本区间加载：DSH 0.2.2-rc.2 起 `uiSession.sessionStatus` 是独立的可注入服务，本版本改为只读取 `uiSession.pendingInteractions`。
 
 ## Favicon 实时回显会话状态
 
@@ -62,8 +63,8 @@ DSH 的客户端 API 在 `rc.x` → `alpha.x` 之间**前向不兼容**：装错
 
 ## 其他说明
 
-- **从 DSH v0.1.2-alpha.1 开始适配，已在 DSH v0.2.1-alpha.2 上验证**（主视图会话与待介入状态均为双代次兼容读取）
-- **双模式适配** — 已在浏览器（Web）与 Desktop 客户端两种模式下验证；Favicon 相关的可视化仅在 Web 模式下可见
+- **适配 DSH v0.3.0-rc.4**（`engines.dsh: "^0.3.0-rc.4"`）；旧版 DSH 请使用 `0.2.1`
+- **双模式适配** — 浏览器（Web）与 Desktop 客户端共用同一套客户端服务；Favicon 相关的可视化仅在 Web 模式下可见
 - **纯前端** — 无自定义协议、无 host 命令、无 LLM 调用、不进会话日志
 - **稳定钩子** - 接入 DSH 的 sessions 与 uiSession 标准服务获取任务的运行状态、子代理活动和待介入事件
 - **后续计划** - 支持用户上传自定义音效、支持系统级通知

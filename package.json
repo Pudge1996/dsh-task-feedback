@@ -1,10 +1,11 @@
 {
   "name": "dsh-task-feedback",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Tab favicon indicator and synthesised notification sounds for DeepSeek Harness — glance at the tab to see whether a session is running, waiting for you, or done.",
   "type": "module",
   "engines": {
-    "node": "^22.19.0 || >=24.0.0"
+    "node": "^22.19.0 || >=24.0.0",
+    "dsh": "^0.3.0-rc.4"
   },
   "main": "lib/index.js",
   "exports": {

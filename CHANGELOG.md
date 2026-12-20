@@ -2,6 +2,19 @@
 
 本项目的所有重要改动都记录在此文件。格式参照 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.3.0] - 2026-12-20
+
+适配 DSH `v0.3.0-rc.4`（包含 0.2.2-rc.2 起客户端状态服务的拆分）。
+
+### 修复
+
+- 修复 DSH 0.3.0-rc.4 上插件加载失败：`cannot get property "uiSession.sessionStatus" without inject`。DSH 0.2.2-rc.2 把状态表拆成独立的 `uiSession.sessionStatus` 服务，读取它必须先声明注入；本插件只需要判断“是否有待交互请求”，因此改用仍属于 `uiSession` 的 `uiSession.pendingInteractions` 只读映射，不再访问 `sessionStatus`。
+- 重新构建 `lib/client.js` 与 `lib/client.js.map`。
+
+### 变更
+
+- 声明 `engines.dsh: "^0.3.0-rc.4"`：本版本依赖拆分后的客户端服务结构，旧版 DSH 请继续使用 `0.2.1`。
+
 ## [0.2.1] - 2026-10-11
 
 仅元数据变更，运行时代码与 `0.2.0` 完全一致。
@@ -42,6 +55,7 @@
 - **音效作用域**：`全部` 与 `仅当页面不可见时`。
 - **设置 → 反馈** 面板，所有选项持久化在 localStorage 中。
 
+[0.3.0]: https://github.com/Pudge1996/dsh-task-feedback/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/Pudge1996/dsh-task-feedback/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/Pudge1996/dsh-task-feedback/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/Pudge1996/dsh-task-feedback/releases/tag/v0.1.0
